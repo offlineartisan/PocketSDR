@@ -1,0 +1,15 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+rattle_library(
+    name = "pocketsdr_opt",
+    deps = [
+        "//dsp_core",
+        "@rattle//library/std",
+    ],
+    visibility = ["//pocketsdr:__subpackages__"],
+)
+
+rattle_test(
+    name = "pocketsdr_opt_test",
+    crate = ":pocketsdr_opt",
+)

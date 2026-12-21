@@ -1,0 +1,78 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌≤◌
+from Rattle.pocketsdr_opt.crate.given use
+    cpx_mul_scale_opt-given, dot_iq_code_opt-given,
+    fft_stage_r5_opt-given, fft_stage_r8_opt-given,
+    lpf_9tap_opt-given
+from native.List use length
+from std.Path use ◌≡◌
+
+abbrev pub lpf_9tap_opt {𝓁} : lpf_9tap_opt-given {𝓁, _}
+lpf_9tap_opt = record {
+  loop-i = λ now.
+    (now.i ≤ now.n)
+    × (length now.out_cpx8.old ≡ length now.args.out_cpx8.old);
+  loop-i-measure = λ now. now.n - now.i;
+  loop-l = λ now.
+    (now.l ≤ 8)
+    × (length now.out_cpx8.old ≡ length now.args.out_cpx8.old);
+  loop-l-measure = λ now. 8 - now.l;
+  loop-it = λ now.
+    (now.it ≤ now.n)
+    × (length now.out_cpx8.old ≡ length now.args.out_cpx8.old);
+  loop-it-measure = λ now. now.n - now.it;
+}
+
+abbrev pub dot_iq_code_opt {𝓁} : dot_iq_code_opt-given {𝓁, _}
+dot_iq_code_opt = record {
+  loop-k = λ now.
+    (now.k ≤ now.n)
+    × (length now.out_acc.old ≡ length now.args.out_acc.old);
+  loop-k-measure = λ now. now.n - now.k;
+  loop-kt = λ now.
+    (now.kt ≤ now.n)
+    × (length now.out_acc.old ≡ length now.args.out_acc.old);
+  loop-kt-measure = λ now. now.n - now.kt;
+}
+
+abbrev pub cpx_mul_scale_opt {𝓁} : cpx_mul_scale_opt-given {𝓁, _}
+cpx_mul_scale_opt = record {
+  loop-i = λ now.
+    (now.i ≤ now.n)
+    × (length now.c.old ≡ length now.args.c.old);
+  loop-i-measure = λ now. now.n - now.i;
+  loop-l = λ now.
+    (now.l ≤ 8)
+    × (length now.c.old ≡ length now.args.c.old);
+  loop-l-measure = λ now. 8 - now.l;
+  loop-it = λ now.
+    (now.it ≤ now.n)
+    × (length now.c.old ≡ length now.args.c.old);
+  loop-it-measure = λ now. now.n - now.it;
+}
+
+abbrev pub fft_stage_r8_opt {𝓁} : fft_stage_r8_opt-given {𝓁, _}
+fft_stage_r8_opt = record {
+  loop-j = λ now.
+    (now.j ≤ now.ns)
+    × (length now.dst.old ≡ length now.args.dst.old);
+  loop-j-measure = λ now. now.ns - now.j;
+  loop-t = λ now.
+    (now.t ≤ now.mh)
+    × (length now.dst.old ≡ length now.args.dst.old);
+  loop-t-measure = λ now. now.mh - now.t;
+}
+
+abbrev pub fft_stage_r5_opt {𝓁} : fft_stage_r5_opt-given {𝓁, _}
+fft_stage_r5_opt = record {
+  loop-j = λ now.
+    (now.j ≤ now.ns)
+    × (length now.dst.old ≡ length now.args.dst.old);
+  loop-j-measure = λ now. now.ns - now.j;
+  loop-t = λ now.
+    (now.t ≤ now.mh)
+    × (length now.dst.old ≡ length now.args.dst.old);
+  loop-t-measure = λ now. now.mh - now.t;
+}

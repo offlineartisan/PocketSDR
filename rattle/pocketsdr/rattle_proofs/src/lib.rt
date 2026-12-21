@@ -1,0 +1,154 @@
+#![targets("x86_64-linux")]
+#![total]
+
+//! C ABI bridge for proved `pocketsdr` Regime A + Regime B GNSS SDR kernels.
+
+#[unsafe(no_mangle)]
+pub extern "C" fn pocketsdr_rattle_lpf_9tap_base(
+    i_buf: &[i32],
+    q_buf: &[i32],
+    h: &[i32],
+    out_cpx8: &mut [u8],
+    n: usize,
+)
+    requires {
+        (n + 8 ≤ length i_buf.now)
+        × (n + 8 ≤ length q_buf.now)
+        × (9 ≤ length h.now)
+        × (n ≤ length out_cpx8.old)
+    }
+    ensures { length out_cpx8.new ≡ length out_cpx8.old }
+{
+    pocketsdr_base::lpf_9tap_base(i_buf, q_buf, h, out_cpx8, n);
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn pocketsdr_rattle_dot_iq_code_base(
+    iq_bytes: &[u8],
+    code: &[i8],
+    n: usize,
+    out_acc: &mut [i32],
+)
+    requires {
+        (2 * n ≤ length iq_bytes.now)
+        × (n ≤ length code.now)
+        × (2 ≤ length out_acc.old)
+    }
+    ensures { length out_acc.new ≡ length out_acc.old }
+{
+    pocketsdr_base::dot_iq_code_base(iq_bytes, code, n, out_acc);
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn pocketsdr_rattle_cpx_mul_scale_base(
+    a: &[f32],
+    b: &[f32],
+    n: usize,
+    s: f32,
+    c: &mut [f32],
+)
+    requires {
+        (2 * n ≤ length a.now)
+        × (2 * n ≤ length b.now)
+        × (2 * n ≤ length c.old)
+    }
+    ensures { length c.new ≡ length c.old }
+{
+    pocketsdr_base::cpx_mul_scale_base(a, b, n, s, c);
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn pocketsdr_rattle_lpf_9tap_opt(
+    i_buf: &[i32],
+    q_buf: &[i32],
+    h: &[i32],
+    out_cpx8: &mut [u8],
+    n: usize,
+)
+    requires {
+        (n + 8 ≤ length i_buf.now)
+        × (n + 8 ≤ length q_buf.now)
+        × (9 ≤ length h.now)
+        × (n ≤ length out_cpx8.old)
+    }
+    ensures { length out_cpx8.new ≡ length out_cpx8.old }
+{
+    pocketsdr_opt::lpf_9tap_opt(i_buf, q_buf, h, out_cpx8, n);
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn pocketsdr_rattle_dot_iq_code_opt(
+    iq_bytes: &[u8],
+    code: &[i8],
+    n: usize,
+    out_acc: &mut [i32],
+)
+    requires {
+        (2 * n ≤ length iq_bytes.now)
+        × (n ≤ length code.now)
+        × (2 ≤ length out_acc.old)
+    }
+    ensures { length out_acc.new ≡ length out_acc.old }
+{
+    pocketsdr_opt::dot_iq_code_opt(iq_bytes, code, n, out_acc);
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn pocketsdr_rattle_cpx_mul_scale_opt(
+    a: &[f32],
+    b: &[f32],
+    n: usize,
+    s: f32,
+    c: &mut [f32],
+)
+    requires {
+        (2 * n ≤ length a.now)
+        × (2 * n ≤ length b.now)
+        × (2 * n ≤ length c.old)
+    }
+    ensures { length c.new ≡ length c.old }
+{
+    pocketsdr_opt::cpx_mul_scale_opt(a, b, n, s, c);
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn pocketsdr_rattle_fft_stage_r8_opt(
+    src: &[f32],
+    dst: &mut [f32],
+    ns: usize,
+    mh: usize,
+    tw: &[f32],
+    sign: f32,
+)
+    requires {
+        (1 ≤ ns) × (1 ≤ mh)
+        × (8 * ns * mh ≤ 65536)
+        × (2 * 8 * ns * mh ≤ length src.now)
+        × (2 * 8 * ns * mh ≤ length dst.old)
+        × (2 * 8 * ns * mh ≤ length tw.now)
+    }
+    ensures { length dst.new ≡ length dst.old }
+{
+    pocketsdr_opt::fft_stage_r8_opt(src, dst, ns, mh, tw, sign);
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn pocketsdr_rattle_fft_stage_r5_opt(
+    src: &[f32],
+    dst: &mut [f32],
+    ns: usize,
+    mh: usize,
+    tw: &[f32],
+    sign: f32,
+)
+    requires {
+        (1 ≤ ns) × (1 ≤ mh)
+        × (5 * ns * mh ≤ 65536)
+        × (2 * 5 * ns * mh ≤ length src.now)
+        × (2 * 5 * ns * mh ≤ length dst.old)
+        × (2 * 5 * ns * mh ≤ length tw.now)
+    }
+    ensures { length dst.new ≡ length dst.old }
+{
+    pocketsdr_opt::fft_stage_r5_opt(src, dst, ns, mh, tw, sign);
+}

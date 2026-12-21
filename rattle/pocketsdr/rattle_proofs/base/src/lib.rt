@@ -1,0 +1,129 @@
+#![targets("x86_64-linux")]
+#![total]
+
+//! Proved scalar baseline kernels for `tomojitakasu/PocketSDR` v0.23
+//! (Regime A `0 LSB` 9-tap Q13 LPF & I/Q code correlation; Regime B `0 ULP` `sdr_cpx_mul`).
+
+use dsp_core::{add32, mul32, sub32};
+
+#[inline(always)]
+fn clamp_nibble(v: i32) -> u8 {
+    let c = if v < -7 { -7 } else if v > 7 { 7 } else { v };
+    ((c + 16) & 15) as u8
+}
+
+/// Proved scalar Regime A 9-tap symmetric Q13 LPF (`0 LSB`).
+pub fn lpf_9tap_base(
+    i_buf: &[i32],
+    q_buf: &[i32],
+    h: &[i32],
+    out_cpx8: &mut [u8],
+    n: usize,
+)
+    requires {
+        (n + 8 ≤ length i_buf.now)
+        × (n + 8 ≤ length q_buf.now)
+        × (9 ≤ length h.now)
+        × (n ≤ length out_cpx8.old)
+    }
+    ensures { length out_cpx8.new ≡ length out_cpx8.old }
+{
+    let h0 = h[0];
+    let h1 = h[1];
+    let h2 = h[2];
+    let h3 = h[3];
+    let h4 = h[4];
+    let round: i32 = 4096;
+    let mut i: usize = 0;
+    while i < n {
+        let mut acc_i = h4.wrapping_mul(i_buf[i + 4]);
+        let mut acc_q = h4.wrapping_mul(q_buf[i + 4]);
+        acc_i = acc_i.wrapping_add(h0.wrapping_mul(i_buf[i].wrapping_add(i_buf[i + 8])));
+        acc_q = acc_q.wrapping_add(h0.wrapping_mul(q_buf[i].wrapping_add(q_buf[i + 8])));
+        acc_i = acc_i.wrapping_add(h1.wrapping_mul(i_buf[i + 1].wrapping_add(i_buf[i + 7])));
+        acc_q = acc_q.wrapping_add(h1.wrapping_mul(q_buf[i + 1].wrapping_add(q_buf[i + 7])));
+        acc_i = acc_i.wrapping_add(h2.wrapping_mul(i_buf[i + 2].wrapping_add(i_buf[i + 6])));
+        acc_q = acc_q.wrapping_add(h2.wrapping_mul(q_buf[i + 2].wrapping_add(q_buf[i + 6])));
+        acc_i = acc_i.wrapping_add(h3.wrapping_mul(i_buf[i + 3].wrapping_add(i_buf[i + 5])));
+        acc_q = acc_q.wrapping_add(h3.wrapping_mul(q_buf[i + 3].wrapping_add(q_buf[i + 5])));
+        let oi = clamp_nibble(acc_i.wrapping_add(round) >> 13);
+        let oq = clamp_nibble(acc_q.wrapping_add(round) >> 13);
+        out_cpx8[i] = (oq << 4) | oi;
+        i += 1;
+    }
+}
+
+/// Proved scalar Regime A biased `cpx16` × spreading code correlator (`0 LSB`).
+/// `iq_bytes` holds interleaved `[i0, q0, i1, q1, ...]` as raw `u8` (biased by +128).
+pub fn dot_iq_code_base(
+    iq_bytes: &[u8],
+    code: &[i8],
+    n: usize,
+    out_acc: &mut [i32],
+)
+    requires {
+        (2 * n ≤ length iq_bytes.now)
+        × (n ≤ length code.now)
+        × (2 ≤ length out_acc.old)
+    }
+    ensures { length out_acc.new ≡ length out_acc.old }
+{
+    let mut acc_i = out_acc[0];
+    let mut acc_q = out_acc[1];
+    let mut k: usize = 0;
+    while k < n {
+        let c = code[k] as i32;
+        let di = (iq_bytes[2 * k] as i32).wrapping_sub(128);
+        let dq = (iq_bytes[2 * k + 1] as i32).wrapping_sub(128);
+        acc_i = acc_i.wrapping_add(di.wrapping_mul(c));
+        acc_q = acc_q.wrapping_add(dq.wrapping_mul(c));
+        k += 1;
+    }
+    out_acc[0] = acc_i;
+    out_acc[1] = acc_q;
+}
+
+/// Proved scalar Regime B complex array multiply + scale (`0 ULP`).
+pub fn cpx_mul_scale_base(
+    a: &[f32],
+    b: &[f32],
+    n: usize,
+    s: f32,
+    c: &mut [f32],
+)
+    requires {
+        (2 * n ≤ length a.now)
+        × (2 * n ≤ length b.now)
+        × (2 * n ≤ length c.old)
+    }
+    ensures { length c.new ≡ length c.old }
+{
+    let mut i: usize = 0;
+    while i < n {
+        let ar = a[2 * i];
+        let ai = a[2 * i + 1];
+        let br = b[2 * i];
+        let bi = b[2 * i + 1];
+        c[2 * i] = mul32(sub32(mul32(ar, br), mul32(ai, bi)), s);
+        c[2 * i + 1] = mul32(add32(mul32(ar, bi), mul32(ai, br)), s);
+        i += 1;
+    }
+}
+
+#[test]
+fn test_pocketsdr_base()
+    panics_only_if { ⊤ }
+{
+    let ib: [i32; 12] = [1; 12];
+    let qb: [i32; 12] = [2; 12];
+    let h: [i32; 9] = [0, 0, 0, 0, 8192, 0, 0, 0, 0];
+    let mut out: [u8; 4] = [0; 4];
+    lpf_9tap_base(&ib, &qb, &h, &mut out, 4);
+    assert_eq!(out[0], 0x21);
+    let iq: [u8; 4] = [130, 126, 129, 127];
+    let code: [i8; 2] = [1, -1];
+    let mut acc: [i32; 2] = [0, 0];
+    dot_iq_code_base(&iq, &code, 2, &mut acc);
+    assert_eq!(acc[0], 1);
+    assert_eq!(acc[1], -1);
+}

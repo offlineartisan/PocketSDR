@@ -1,0 +1,32 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌≤◌
+from Rattle.pocketsdr_base.crate.given use
+    cpx_mul_scale_base-given, dot_iq_code_base-given, lpf_9tap_base-given
+from native.List use length
+from std.Path use ◌≡◌
+
+abbrev pub lpf_9tap_base {𝓁} : lpf_9tap_base-given {𝓁, _}
+lpf_9tap_base = record {
+  loop-i = λ now.
+    (now.i ≤ now.n)
+    × (length now.out_cpx8.old ≡ length now.args.out_cpx8.old);
+  loop-i-measure = λ now. now.n - now.i;
+}
+
+abbrev pub dot_iq_code_base {𝓁} : dot_iq_code_base-given {𝓁, _}
+dot_iq_code_base = record {
+  loop-k = λ now.
+    (now.k ≤ now.n)
+    × (length now.out_acc.old ≡ length now.args.out_acc.old);
+  loop-k-measure = λ now. now.n - now.k;
+}
+
+abbrev pub cpx_mul_scale_base {𝓁} : cpx_mul_scale_base-given {𝓁, _}
+cpx_mul_scale_base = record {
+  loop-i = λ now.
+    (now.i ≤ now.n)
+    × (length now.c.old ≡ length now.args.c.old);
+  loop-i-measure = λ now. now.n - now.i;
+}

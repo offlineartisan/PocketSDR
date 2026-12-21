@@ -1,0 +1,33 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Rattle.core.specs.Lemmas.Auto use auto, with_elements
+from Rattle.core.specs.Lemmas.Numbers.Simd use lanes
+from Rattle.dsp_core.specs.Lemmas.Canon use
+    add-canon-l, add-canon-r, canon, mul-canon-l, sub-canon-l, sub-canon-r
+from Rattle.dsp_core.specs.Lemmas.SimdLanes use simd_f32_op as simd_op32
+use Rattle.pocketsdr_opt.crate.needs
+from Rattle.pocketsdr_opt.specs use clane_f32, lane_f32
+from RattleIeee.Arithmetic use add, mul, sub
+from RattleIeee.Float use binary32
+
+pub ruleset default_tactic =
+    (with_elements, auto, lanes, canon)
+
+pub cmul_scale_f32x8-returns {𝓁} : needs.cmul_scale_f32x8-returns-goal {𝓁}
+cmul_scale_f32x8-returns known l lt =
+    let hp0 = simd_op32 (mul binary32) known.args.ar known.args.br known.mul-p0.result l known.mul-p0.ensures.value omega omega in
+    let hp1 = simd_op32 (mul binary32) known.args.ai known.args.bi known.mul-p1.result l known.mul-p1.ensures.value omega omega in
+    let hd  = simd_op32 (sub binary32) known.mul-p0.result known.mul-p1.result known.sub-diff.result l known.sub-diff.ensures.value omega omega in
+    let hre = simd_op32 (mul binary32) known.sub-diff.result known.args.s known.mul-re.result l known.mul-re.ensures.value omega omega in
+    let sl = sub-canon-l binary32 (lane_f32 known.mul-p0.result l) (lane_f32 known.mul-p1.result l) in
+    let sr = sub-canon-r binary32 (clane_f32 known.mul-p0.result l) (lane_f32 known.mul-p1.result l) in
+    let ml1 = mul-canon-l binary32 (lane_f32 known.sub-diff.result l) (lane_f32 known.args.s l) in
+    let hq0 = simd_op32 (mul binary32) known.args.ar known.args.bi known.mul-q0.result l known.mul-q0.ensures.value omega omega in
+    let hq1 = simd_op32 (mul binary32) known.args.ai known.args.br known.mul-q1.result l known.mul-q1.ensures.value omega omega in
+    let ha  = simd_op32 (add binary32) known.mul-q0.result known.mul-q1.result known.add-sum.result l known.add-sum.ensures.value omega omega in
+    let him = simd_op32 (mul binary32) known.add-sum.result known.args.s known.mul-im.result l known.mul-im.ensures.value omega omega in
+    let al = add-canon-l binary32 (lane_f32 known.mul-q0.result l) (lane_f32 known.mul-q1.result l) in
+    let ar = add-canon-r binary32 (clane_f32 known.mul-q0.result l) (lane_f32 known.mul-q1.result l) in
+    let ml2 = mul-canon-l binary32 (lane_f32 known.add-sum.result l) (lane_f32 known.args.s l) in
+    (grind_qf only (hp0, hp1, hd, hre, sl, sr, ml1), grind_qf only (hq0, hq1, ha, him, al, ar, ml2))

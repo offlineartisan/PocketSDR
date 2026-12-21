@@ -1,0 +1,46 @@
+-- Mechanized Algebraic GNSS SDR Theorems over ℚ for `pocketsdr`.
+
+from RattleFloats.Solve.Rat use alike, atom, ring
+from reals.Rational.Rat use ℚ, 𝟘, 𝟙, ◌+◌ as ◌+ℚ◌, ◌-◌ as ◌-ℚ◌, ◌*◌ as ◌*ℚ◌
+from std.Path use ◌≡◌
+
+-- 1. Symmetric 9-tap FIR pairing equals direct 9-tap convolution
+pub lpf_sym_9tap_q :
+  (h0 h1 h2 h3 h4 x0 x1 x2 x3 x4 x5 x6 x7 x8 : ℚ) →
+  (h4 *ℚ x4
+    +ℚ h0 *ℚ (x0 +ℚ x8)
+    +ℚ h1 *ℚ (x1 +ℚ x7)
+    +ℚ h2 *ℚ (x2 +ℚ x6)
+    +ℚ h3 *ℚ (x3 +ℚ x5))
+  ≡ (h0 *ℚ x0 +ℚ h1 *ℚ x1 +ℚ h2 *ℚ x2 +ℚ h3 *ℚ x3 +ℚ h4 *ℚ x4
+     +ℚ h3 *ℚ x5 +ℚ h2 *ℚ x6 +ℚ h1 *ℚ x7 +ℚ h0 *ℚ x8)
+lpf_sym_9tap_q h0 h1 h2 h3 h4 x0 x1 x2 x3 x4 x5 x6 x7 x8 = ring (reify atom) unfold alike in tt
+
+-- 2. Scaled complex multiplication norm identity: |a * b * s|^2 = |a|^2 * |b|^2 * s^2
+pub cpx_mul_scale_norm_sq_q :
+  (ar ai br bi s : ℚ) →
+  (((ar *ℚ br -ℚ ai *ℚ bi) *ℚ s) *ℚ ((ar *ℚ br -ℚ ai *ℚ bi) *ℚ s)
+    +ℚ ((ar *ℚ bi +ℚ ai *ℚ br) *ℚ s) *ℚ ((ar *ℚ bi +ℚ ai *ℚ br) *ℚ s))
+  ≡ (ar *ℚ ar +ℚ ai *ℚ ai) *ℚ (br *ℚ br +ℚ bi *ℚ bi) *ℚ (s *ℚ s)
+cpx_mul_scale_norm_sq_q ar ai br bi s = ring (reify atom) unfold alike in tt
+
+-- 3. Radix-4 butterfly Parseval energy conservation: sum |Y_k|^2 = 4 * sum |X_n|^2
+pub radix4_parseval_q :
+  (x0r x0i x1r x1i x2r x2i x3r x3i : ℚ) →
+  (((x0r +ℚ x2r) +ℚ (x1r +ℚ x3r)) *ℚ ((x0r +ℚ x2r) +ℚ (x1r +ℚ x3r))
+    +ℚ ((x0i +ℚ x2i) +ℚ (x1i +ℚ x3i)) *ℚ ((x0i +ℚ x2i) +ℚ (x1i +ℚ x3i))
+    +ℚ ((x0r -ℚ x2r) +ℚ (x1i -ℚ x3i)) *ℚ ((x0r -ℚ x2r) +ℚ (x1i -ℚ x3i))
+    +ℚ ((x0i -ℚ x2i) -ℚ (x1r -ℚ x3r)) *ℚ ((x0i -ℚ x2i) -ℚ (x1r -ℚ x3r))
+    +ℚ ((x0r +ℚ x2r) -ℚ (x1r +ℚ x3r)) *ℚ ((x0r +ℚ x2r) -ℚ (x1r +ℚ x3r))
+    +ℚ ((x0i +ℚ x2i) -ℚ (x1i +ℚ x3i)) *ℚ ((x0i +ℚ x2i) -ℚ (x1i +ℚ x3i))
+    +ℚ ((x0r -ℚ x2r) -ℚ (x1i -ℚ x3i)) *ℚ ((x0r -ℚ x2r) -ℚ (x1i -ℚ x3i))
+    +ℚ ((x0i -ℚ x2i) +ℚ (x1r -ℚ x3r)) *ℚ ((x0i -ℚ x2i) +ℚ (x1r -ℚ x3r)))
+  ≡ ((𝟙 +ℚ 𝟙) *ℚ (𝟙 +ℚ 𝟙))
+    *ℚ (x0r *ℚ x0r +ℚ x0i *ℚ x0i +ℚ x1r *ℚ x1r +ℚ x1i *ℚ x1i
+        +ℚ x2r *ℚ x2r +ℚ x2i *ℚ x2i +ℚ x3r *ℚ x3r +ℚ x3i *ℚ x3i)
+radix4_parseval_q x0r x0i x1r x1i x2r x2i x3r x3i = ring (reify atom) unfold alike in tt
+
+-- 4. Complex correlation inner product linearity
+pub corr_dot_linear_q :
+  (d1 d2 c : ℚ) → (d1 +ℚ d2) *ℚ c ≡ d1 *ℚ c +ℚ d2 *ℚ c
+corr_dot_linear_q d1 d2 c = ring (reify atom) unfold alike in tt

@@ -1,0 +1,56 @@
+{
+  "slug": "pocketsdr",
+  "rounds": 15,
+  "seed": 20261221,
+  "cpu": 0,
+  "summary": {
+    "sdr_res_code_n4000": {
+      "orig_us": 5.236,
+      "rattle_opt_us": 5.203,
+      "backport_us": 5.255,
+      "rattle_speedup": 1.0063424947145876,
+      "backport_speedup": 0.9963843958135109,
+      "capture_pct": -57.57575757575888
+    },
+    "sdr_mix_carr_n4000": {
+      "orig_us": 2.539,
+      "rattle_opt_us": 2.529,
+      "backport_us": 2.538,
+      "rattle_speedup": 1.0039541320680112,
+      "backport_speedup": 1.000394011032309,
+      "capture_pct": 10.000000000003109
+    },
+    "sdr_lpf_apply_n4000": {
+      "orig_us": 10.722,
+      "rattle_opt_us": 7.965,
+      "backport_us": 10.873,
+      "rattle_speedup": 1.3461393596986817,
+      "backport_speedup": 0.9861123884852386,
+      "capture_pct": -5.476967718534633
+    },
+    "sdr_corr_std_n4000_4tap": {
+      "orig_us": 14.207,
+      "rattle_opt_us": 8.309,
+      "backport_us": 12.218,
+      "rattle_speedup": 1.7098327115176317,
+      "backport_speedup": 1.1627926010803733,
+      "capture_pct": 33.723296032553414
+    },
+    "sdr_corr_fft_n8000": {
+      "orig_us": 149.825,
+      "rattle_opt_us": 129.053,
+      "backport_us": 147.909,
+      "rattle_speedup": 1.1609571261419727,
+      "backport_speedup": 1.0129539108505905,
+      "capture_pct": 9.223955324475245
+    },
+    "sdr_search_code_21x8000": {
+      "orig_us": 1559.752,
+      "rattle_opt_us": 1405.377,
+      "backport_us": 1472.445,
+      "rattle_speedup": 1.1098459701560506,
+      "backport_speedup": 1.059293895527507,
+      "capture_pct": 56.55514170040487
+    }
+  }
+}

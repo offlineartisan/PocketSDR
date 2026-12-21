@@ -1,0 +1,19 @@
+[package]
+name = "pocketsdr_gedk"
+version = "0.1.0"
+edition = "2024"
+license = "BSD-2-Clause"
+publish = false
+
+[workspace]
+
+[dependencies]
+gedk = { path = "/home/offlineartisan/.t3/projects/gedk/crates/gedk", default-features = false }
+
+[features]
+default = []
+rattle = []
+
+[profile.release]
+opt-level = 3
+codegen-units = 1

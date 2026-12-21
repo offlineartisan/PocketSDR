@@ -1,0 +1,11 @@
+-- Exact IEEE-754 binary32 SIMD specifications for optimized `pocketsdr` kernels.
+
+pub from Rattle.dsp_core.specs use clane_f32, lane_f32
+from RattleIeee.Arithmetic use add, mul, sub
+pub from RattleIeee.Float use Float, binary32
+
+abbrev pub cmul_scale_re32 : Float → Float → Float → Float → Float → Float
+cmul_scale_re32 ar ai br bi s = mul binary32 (sub binary32 (mul binary32 ar br) (mul binary32 ai bi)) s
+
+abbrev pub cmul_scale_im32 : Float → Float → Float → Float → Float → Float
+cmul_scale_im32 ar ai br bi s = mul binary32 (add binary32 (mul binary32 ar bi) (mul binary32 ai br)) s
